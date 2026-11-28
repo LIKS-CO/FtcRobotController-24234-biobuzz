@@ -4,13 +4,12 @@ import dev.nextftc.robot.Mechanism
 import dev.nextftc.robot.NextRobot
 import org.firstinspires.ftc.teamcode.kotlin.mechanisms.Chasis
 import org.firstinspires.ftc.teamcode.kotlin.mechanisms.Intake
-import org.firstinspires.ftc.teamcode.kotlin.mechanisms.Shooter
-
+import org.firstinspires.ftc.teamcode.kotlin.mechanisms.Outtake
 class Robot : NextRobot {
     val chasis = Chasis()
     val intake = Intake()
 
-    val shooter = Shooter()
+    val outtake = Outtake()
 
-    override val mechanisms: Set<Mechanism> = setOf(chasis, intake, shooter)
+    override val mechanisms: Set<Mechanism> = setOf(chasis, intake, outtake)
 }

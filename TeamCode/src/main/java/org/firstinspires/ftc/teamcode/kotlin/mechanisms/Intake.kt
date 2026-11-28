@@ -1,40 +1,52 @@
 package org.firstinspires.ftc.teamcode.kotlin.mechanisms
 
+import com.bylazar.configurables.annotations.Configurable
 import dev.nextftc.hardware.actuators.NextMotor
 import dev.nextftc.robot.Mechanism
+import dev.nextftc.units.RotationsPerSecond
 import dev.nextftc.units.radians
 import dev.nextftc.units.rotationsPerSecond
 
-class Intake: Mechanism {
+@Configurable
+class Intake : Mechanism {
     companion object {
         @JvmField var kPIntake = 0.00
         @JvmField var kIIntake = 0.00
         @JvmField var kDIntake = 0.00
-        @JvmField var kVIntake = 0.00
-        @JvmField var kAIntake = 0.00
         @JvmField var kSIntake = 0.00
-        @JvmField var targetRPS = 0.00
-        @JvmField var targetIntakeRPS = 0.00
+        @JvmField var kVIntake = 0.021
+        @JvmField var kAIntake = 0.00
+        @JvmField var targetRps = 0.00
+        @JvmField var targetIntakeRps = 27.00
     }
-private val motor = NextMotor("in", anglePerCount = (2.0 * Math.PI / (28.0)).radians)
+
+    private val motor = NextMotor("intake", anglePerCount = (2.0 * Math.PI / (28.0)).radians)
 
     override fun periodic() {
-        setConstants()
+        setIntakeConstants()
     }
 
-    fun intake() = infinite {
-        targetRPS = targetIntakeRPS
-        motor.setVelocitySetpoint(targetRPS.rotationsPerSecond)
+    fun intake() = instant {
+        targetRps = targetIntakeRps
+        motor.setVelocitySetpoint(targetRps.rotationsPerSecond)
         motor.update()
     }
 
-    fun stop() = instant {
-        targetRPS = 0.00
-        motor.throttle = 0.00
+    fun stopMotor() = instant {
+        targetRps = 0.00
+        motor.setVelocitySetpoint(targetRps.rotationsPerSecond)
         motor.update()
     }
 
-    fun setConstants() {
+    fun getCurrentSpeed(): Double {
+        return motor.encoderVelocity.into(RotationsPerSecond)
+    }
+
+    fun getTargetSpeed(): Double {
+        return targetRps
+    }
+
+    fun setIntakeConstants() {
         motor.velocityConstants.apply {
             kP = kPIntake
             kI = kIIntake

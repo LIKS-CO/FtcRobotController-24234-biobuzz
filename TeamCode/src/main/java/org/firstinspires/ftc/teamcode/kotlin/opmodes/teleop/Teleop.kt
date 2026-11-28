@@ -30,18 +30,19 @@ class Teleop(val robot: Robot): NextOpMode(robot) {
         driver.a.whileTrue(robot.chasis.holdPose(Pose(0.0, 0.0, 0.0)))
         driver.b.whileTrue(robot.chasis.holdPose(Pose(12.0, 12.0, Math.toRadians(90.0))))
 
-        coDriver.a.whileTrue(robot.shooter.shoot())
-        coDriver.a.whileFalse(robot.shooter.stop())
+        coDriver.a.whileTrue(robot.outtake.shoot())
+        coDriver.a.whileFalse(robot.outtake.stopMotor())
+        coDriver.b.whileTrue(robot.intake.intake())
+        coDriver.b.whileFalse(robot.intake.stopMotor())
     }
 
     override fun periodic() {
         panelsTelemetry.addData("example", 2)
         val robotPose = robot.chasis.follower.pose()
-        //Telemetry.log("Robot x = ${robotPose.x()}")
-        //Telemetry.log("Robot Y: ${robotPose.y()}")
-        //Telemetry.log("Robot Heading: ${Math.toDegrees(robotPose.heading())}")
-        panelsTelemetry.addData("shooter target", robot.shooter.getTargetSpeed())
-        panelsTelemetry.addData("shooter current", robot.shooter.getCurrentSpeed())
+        panelsTelemetry.addData("shooter target", robot.outtake.getTargetSpeed())
+        panelsTelemetry.addData("shooter current", robot.outtake.getCurrentSpeed())
+        panelsTelemetry.addData("intake target", robot.intake.getTargetSpeed())
+        panelsTelemetry.addData("intake current", robot.intake.getCurrentSpeed())
         panelsTelemetry.update()
     }
 }
