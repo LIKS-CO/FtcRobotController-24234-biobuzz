@@ -26,8 +26,8 @@ class Intake : Mechanism {
         setIntakeConstants()
     }
 
-    fun intake() = instant {
-        targetRps = targetIntakeRps
+    fun intake(power: Double) = instant {
+        targetRps = (targetIntakeRps*power)
         motor.setVelocitySetpoint(targetRps.rotationsPerSecond)
         motor.update()
     }
