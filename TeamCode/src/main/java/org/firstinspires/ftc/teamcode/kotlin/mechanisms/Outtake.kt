@@ -27,7 +27,7 @@ class Outtake: Mechanism {
         @JvmField var targetRps = 0.0
         @JvmField var targetFlowerRps = 0.0
         @JvmField var targetFloatRps = 10.0
-        @JvmField var targetShootRps = 70.0
+        @JvmField var targetShootRps = 35.0
         @JvmField var hoodAngle = 0.00
     }
     private val mainMotor = NextMotor("out", anglePerCount = (2.0 * Math.PI / (28.0)).radians).apply { direction = NextMotor.Direction.REVERSE }

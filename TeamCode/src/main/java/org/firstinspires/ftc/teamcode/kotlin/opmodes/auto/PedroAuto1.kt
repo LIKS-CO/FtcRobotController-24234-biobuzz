@@ -4,6 +4,9 @@ import com.pedropathing.api.Paths.curve
 import com.pedropathing.api.Paths.line
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.ivy.Scheduler
+import com.pedropathing.ivy.commands.Commands.waitMs
+import com.pedropathing.ivy.groups.Groups.deadline
+import com.pedropathing.ivy.groups.Groups.parallel
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands.follow
 import com.pedropathing.paths.Path
@@ -17,12 +20,9 @@ class PedroAuto1(val robot: Robot) : NextOpMode(robot) {
 
     private val poseFactory = PoseFactory.degrees()
 
-    private val start = poseFactory.of(72.0, 72.0, 90.0)
-    private val path1 = poseFactory.of(36.0, 76.0, 0.0)
-    private val path1Control1 = poseFactory.of(36.0, 130.0, 0.0)
-    private val point2 = poseFactory.of(72.0, 36.0, -90.0)
-    private val point2Control1 = poseFactory.of(48.0, 40.0, 0.0)
-    private val point3 = poseFactory.of(72.0, 72.0, 90.0)
+    private val start = poseFactory.of(56.0, 8.0, 90.0)
+    private val path1 = poseFactory.of(6.9339, 95.5495, 0.0)
+    private val path1Control1 = poseFactory.of(23.4082, 35.9624, 0.0)
 
     init {
         Scheduler.reset()
@@ -32,18 +32,22 @@ class PedroAuto1(val robot: Robot) : NextOpMode(robot) {
 
     fun path1(): Path = curve(start, path1Control1, path1).linear(start, path1)
 
-    fun path2(): Path = curve(path1, point2Control1, point2).linear(path1, point2)
-
-    fun path3(): Path = line(point2, point3).linear(point2, point3)
-
     override fun start() {
         robot.chasis.follower.setPose(start)
         robot.chasis.follower.update()
 
-        sequential(
+        // Shooter runs for 2s, then the intake joins for 3s while the shooter keeps running
+        // then both are turned off.
+        val mechanisms = sequential(
+            deadline(waitMs(2000.0), robot.outtake.shoot()),
+            deadline(waitMs(3000.0), robot.outtake.shoot(), robot.intake.intake()),
+            parallel(robot.outtake.stopMotor(), robot.intake.stopMotor()),
+        )
+
+        // Follow the already-programmed path while the mechanisms run.
+        parallel(
             follow(robot.chasis.follower, path1()),
-            follow(robot.chasis.follower, path2()),
-            follow(robot.chasis.follower, path3()),
+            mechanisms,
         ).schedule()
     }
 }

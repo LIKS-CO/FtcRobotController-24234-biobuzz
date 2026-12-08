@@ -18,13 +18,11 @@ class Chasis : Mechanism {
         get() {
             if (!isAuto && gamepad != null && ::follower.isInitialized) {
                 return infinite {
-                    val powers = ManualDrive.fieldCentric(
+                    follower.manual(
                         -gamepad!!.left_stick_y.toDouble(),
                         -gamepad!!.left_stick_x.toDouble(),
                         -gamepad!!.right_stick_x.toDouble(),
-                        follower.pose().heading()
                     )
-                    follower.manual(powers)
                 }
             } else {
                 return infinite {  }

@@ -32,8 +32,7 @@ class Teleop(val robot: Robot): NextOpMode(robot) {
 
         coDriver.a.whileTrue(robot.outtake.shoot())
         coDriver.a.whileFalse(robot.outtake.stopMotor())
-        coDriver.b.whileTrue(robot.intake.intake(coDriver.leftStickY.value))
-        coDriver.b.whileFalse(robot.intake.stopMotor())
+        robot.intake.intake { coDriver.leftStickY.value }.schedule()
     }
 
     override fun periodic() {

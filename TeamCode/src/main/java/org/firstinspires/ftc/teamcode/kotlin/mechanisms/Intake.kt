@@ -17,7 +17,7 @@ class Intake : Mechanism {
         @JvmField var kVIntake = 0.021
         @JvmField var kAIntake = 0.00
         @JvmField var targetRps = 0.00
-        @JvmField var targetIntakeRps = 27.00
+        @JvmField var targetIntakeRps = 70.00
     }
 
     private val motor = NextMotor("intake", anglePerCount = (2.0 * Math.PI / (28.0)).radians)
@@ -26,11 +26,13 @@ class Intake : Mechanism {
         setIntakeConstants()
     }
 
-    fun intake(power: Double) = instant {
-        targetRps = (targetIntakeRps*power)
+    fun intake(power: () -> Double) = infinite {
+        targetRps = (targetIntakeRps*power())
         motor.setVelocitySetpoint(targetRps.rotationsPerSecond)
         motor.update()
     }
+
+    fun intake() = intake { 1.0 }
 
     fun stopMotor() = instant {
         targetRps = 0.00
